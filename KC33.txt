@@ -1,0 +1,408 @@
+﻿Chapter 33
+
+QVM × Juno
+DAO & Governance Compatibility Analysis
+
+Karel Cápek
+Abstract
+
+This chapter evaluates Juno as a governance and DAO substrate within
+the Quantum Virtual Machine architecture of the Quansistor Field
+Computing stack. In the QVM model, correctness is defined exclusively
+by operator semantics, deterministic replay, and independent verification
+performed by SMRK Probes and Verifiers. Governance mechanisms must
+therefore remain non-semantic: they may coordinate policy activation,
+funding, access control, and admission events, but they must never define
+computational truth, validity, or acceptance.
+Juno is examined as a Cosmos-SDK environment with strong association
+to on-chain governance and DAO coordination patterns. These properties
+make it a candidate venue for publishing policy activation commitments,
+managing community-controlled funding flows and grants for verifier
+infrastructure, and coordinating auditable access and admission policies
+as explicit artifacts within the QVM control layer.
+The chapter establishes strict non-dependencies required to prevent
+governance-layer capture. QVM semantics must not depend on Juno
+ordering, timestamps, proposal outcomes, or chain-internal narratives as
+semantic inputs. Governance may decide which policies become active
+and how resources are allocated, but it cannot redefine what accepted
+computation means within the execution field.
+
+Within these constraints, the chapter specifies safe extraction patterns for Juno: policy activation
+records mapped to explicit activation identifiers, funding flows constrained by contract and audit
+requirements, and governance-driven admission rules synchronized into the QVM control plane
+without granting Juno semantic authority. In this role, Juno strengthens QVM governance
+coordination while preserving replay primacy and verification-based acceptance across the QFC
+stack.
+
+1 Chain Reality Check: What Juno Actually Provides
+Juno is a Cosmos-SDK based network with governance mechanisms typical of the Cosmos
+stack: token-weighted proposals, voting periods, and parameter changes executed by governance
+outcomes. It also supports smart contract execution (CosmWasm) in many Cosmos deployments.
+From a QVM perspective, the key reality is:
+
+• Juno is primarily valuable as a governance and coordination venue, not as a computa-
+tional truth system.
+
+• Governance outcomes can be made explicit and auditable, which aligns with QVM’s
+requirement for policy versioning and activation artifacts.
+
+
+
+• Any on-chain execution (e.g., CosmWasm) must be treated as optional and replaceable.
+
+2 What QVM Must Not Depend On (Juno Non-Dependencies)
+This section is normative.
+
+2.1 No Dependence on Governance Outcomes as Correctness
+Governance outcomes may determine which policy is considered active by a community, but they
+must not define correctness of computation.
+A governance vote cannot replace SMRK verification.
+
+2.2 No Dependence on Chain Ordering or Timestamps
+Proposal ordering, voting period timing, block timestamps, and chain finality must not enter
+QVM semantics or acceptance.
+Governance is an operational layer that emits activation commitments only.
+
+2.3 No Dependence on Token Politics
+Token distribution, voting power shifts, or political capture must not be able to rewrite accepted
+truth. At most, governance can change future policy activation or funding allocations.
+
+2.4 Implication for QVM-ISA
+QVM-ISA must not include:
+
+• “accept if governance passed” semantics,
+• branching based on proposal status,
+• waiting for governance finality as a correctness condition.
+
+3 What QVM Can Safely Extract from Juno
+
+3.1 Policy Activation as Auditable Artifacts
+Juno can be used to publish and record:
+
+• PolicyID bodies (or their commitments),
+• policy activation events (ActivationID commitments),
+• upgrade logs and deprecation announcements.
+
+In QVM terms, governance emits:
+
+Aπ := H(PolicyID ∥ ActivationBoundary ∥ metadata).
+This is evidence that a community agreed to activate a policy; it is not a proof that computation
+is correct.
+
+684
+
+
+
+3.2 DAO Funding and Incentive Flows
+Juno may support:
+
+• grants for verifier operations,
+• bounties for independent implementations,
+• incentives for trace availability mirroring,
+• slashing-like or reputation-like governance decisions (if adopted) as non-semantic operational
+
+controls.
+
+Funding and incentives affect capacity, not truth.
+
+3.3 Admission Control and Access Policies
+Juno may host DAO-controlled allowlists or admission policies for:
+
+• which verifier identities are endorsed for funding,
+• which operator classes receive higher publication redundancy,
+• which venues are preferred by routing policies (advisory only).
+
+These controls must remain policy-defined and auditable, and must not override replay.
+
+4 Role Mapping: Juno Inside the QVM Field
+Juno plays a governance-plane role.
+
+4.1 Primary Roles
+• DAO Governance Plane: community-driven policy activation and upgrade signaling.
+• Funding Plane: grants and incentives for verifier/availability infrastructure.
+• Public Process Ledger: transparent record of governance deliberation outcomes.
+
+4.2 Explicitly Forbidden Roles
+• Truth Oracle: forbidden.
+• Execution Core: forbidden (may be auxiliary at most).
+• Temporal Authority: forbidden.
+
+5 Failure Containment: DAO Failure Does Not Halt QVM
+
+5.1 Governance Capture
+If governance is captured or corrupted, QVM must remain safe:
+
+685
+
+
+
+• captured governance may activate harmful future policies, but cannot rewrite accepted
+history,
+
+• SMRK verification continues to define acceptance; a harmful policy can be refused by
+independent verifiers and auditors if it violates core invariants,
+
+• QVM may maintain an emergency policy mode outside DAO control (by explicit design).
+
+5.2 Chain Halt or Instability
+If Juno halts:
+
+• policy activation events are delayed,
+• funding flows may pause,
+• computation and verification continue on execution/control planes.
+
+5.3 Forks and Disputes
+Forks affect governance narratives. QVM treats governance outcomes as advisory signals bound
+by commitments, and may require multi-channel publication of ActivationID to reduce ambiguity.
+
+6 QVM-ISA Interaction Surface with Juno
+
+6.1 Permitted Instruction Classes
+• OP_PUBLISH_POLICY(ACTIVATION): publish PolicyID and ActivationID com-
+
+mitments.
+• OP_PUBLISH_GOV_META: publish governance metadata references (non-semantic).
+• OP_QUERY_DAO_STATE: advisory query for routing/funding dashboards (must
+
+not affect acceptance).
+
+6.2 Forbidden Instruction Classes
+• acceptance conditional on governance outcomes,
+• semantic branching on proposal status,
+• blocking acceptance on governance finality.
+
+7 Verdict
+Juno is a strong fit for QVM as a governance and DAO substrate, provided that governance
+remains strictly non-semantic.
+Juno contributes:
+
+• auditable policy activation signaling,
+• transparent DAO funding and incentive coordination,
+
+686
+
+
+
+• governance-driven operational preferences (advisory).
+
+Juno must not be used as:
+
+• a source of correctness,
+• an acceptance oracle,
+• a semantic scheduler.
+
+When constrained to governance-plane functions, Juno can strengthen the social and operational
+layer of QVM without introducing computational brittleness.
+
+687
+
+
+
+Appendix A
+
+Juno → QVM DAO Patterns (Activation, Grants, Emergency
+Mode)
+This appendix defines concrete DAO patterns for using Juno as a governance-plane substrate
+for QVM. The objective is to enable community-driven policy activation, funding flows, and
+operational coordination without allowing governance to become a semantic authority over QVM
+truth.
+The guiding rule is:
+
+DAO governance may decide which policies become active and how infrastructure
+is funded, but it cannot decide what computation is correct. Correctness remains
+SMRK-replay-defined.
+
+A.1 Objects and Identifiers
+• PolicyID: commitment to policy body and version.
+• ActivationID: commitment to (PolicyID, activation boundary, metadata).
+• RegistrySyncID: commitment to a synchronization event with ICP registry.
+• GrantID: commitment to a grant program specification.
+• VerifierID: verifier identity as stored in the SMRK verifier registry.
+
+A minimal activation commitment is:
+
+ActivationID := H(PolicyID ∥ ActivationBoundary ∥ DAO_meta).
+
+A.2 Pattern 1: Policy Activation Proposal → ActivationID → ICP Policy
+Registry Sync
+Use case: DAO approves a new policy to become active for QVM.
+
+Step A: Publish Policy
+
+1. Policy authors publish the policy body to an availability layer (preferred: Celestia) and
+derive PolicyID.
+
+2. DAO proposal references PolicyID and a content-addressed pointer to the policy body.
+
+Step B: DAO Approval Emits ActivationID
+
+Upon proposal approval, Juno records the ActivationID commitment:
+
+• PolicyID,
+• ActivationBoundary (step index / epoch / explicit activation event),
+• metadata: proposal identifier, voting period, turnout, etc. (non-semantic).
+
+688
+
+
+
+Step C: Sync to ICP Policy Registry (Non-Semantic Mirror)
+
+A synchronization agent (or a canister-controlled relay) submits to the ICP Policy Registry
+Canister (PRC):
+
+SyncEvent := (ActivationID,PolicyID,PolicyPointer,DAO_refs)
+
+ICP records:
+
+RegistrySyncID := H(SyncEvent)
+
+Critical rule: ICP is not forced to accept DAO activation automatically. PRC may require
+additional checks (schema validity, safety constraints, emergency override rules).
+
+Accepted Interpretation
+
+This pattern yields:
+
+• an auditable community signal that a policy should become active (ActivationID),
+• a mirrored, commitment-addressed record in ICP (RegistrySyncID),
+• a clear activation boundary.
+
+It does not yield correctness or acceptance of computation.
+
+A.3 Pattern 2: DAO Grant Program for Verifiers
+Use case: fund independent verifiers, implementations, and availability mirroring.
+
+Grant Program Definition
+
+A grant program is defined by:
+
+GrantID := H(GrantSpec)
+
+where GrantSpec includes:
+
+• eligibility criteria (VerifierID requirements, diversity goals),
+• payout schedule (epoch-based, milestone-based),
+• reporting obligations (uptime, passed conformance vectors, audit logs),
+• penalty conditions (failure to deliver reports, proven misbehavior).
+
+Funding Flow
+
+1. DAO approves GrantID on Juno.
+2. A grant execution agent pays funds to verifier operators (or their designated payment
+
+addresses) based on objective, auditable metrics.
+
+689
+
+
+
+Recommended Metrics (Non-Semantic)
+
+Metrics must not influence acceptance. They influence funding only:
+
+• number of verified claims processed,
+• conformance suite pass reports (TV1–TVn),
+• availability mirroring uptime (Celestia + secondary archives),
+• diversity contribution (hardware/geo/implementation diversity).
+
+Anti-Capture Constraint
+
+No funding policy may create a single privileged verifier set that can define truth. Funding must
+encourage plurality. Quorum rules remain policy-defined and enforce diversity constraints.
+
+A.4 Pattern 3: Emergency Policy Outside DAO Control (Safety Valve)
+Use case: governance capture, chain halt, or hostile policy activation attempt.
+
+Emergency Policy Object
+
+An emergency policy is a pre-published PolicyID (or a small set of them) that is:
+
+• more restrictive than normal policy (higher quorum, tighter admissibility),
+• time-bounded or condition-bounded,
+• designed to preserve replay truth under adverse conditions.
+
+Emergency Trigger Conditions
+
+Emergency mode may be activated by:
+
+• divergence class escalation (D2/D3 at threshold),
+• proven governance capture signal (explicit criteria),
+• catastrophic venue instability affecting publication/availability,
+• coordinated verifier compromise evidence.
+
+Activation Authority (Non-DAO)
+
+Emergency activation must not rely solely on DAO voting.
+Recommended activation authorities:
+
+• SMRK Network emergency quorum (independent verifiers) emitting an EmergencyActiva-
+tionID,
+
+• multi-sig safety committee with published membership and time-bound authority,
+• dual-control: both an emergency quorum and an audit committee.
+
+690
+
+
+
+Emergency Activation Artifact
+
+EmergencyActivationID := H(EmergencyPolicyID ∥ TriggerEvidence ∥ ActivationBoundary)
+
+Emergency activation should be published redundantly (ICP + Kaspa anchor + optional Juno
+notice), but must remain valid if Juno is unavailable.
+
+A.5 Pattern 4: Dual-Channel Governance Signaling (Juno + Non-Juno)
+Use case: avoid single-governance-channel ambiguity.
+Recommended publication redundancy:
+
+• ActivationID recorded on Juno (governance-plane),
+• ActivationID mirrored into ICP PRC (control-plane record),
+• ActivationID anchored on Kaspa (temporal evidence),
+• Policy body published on Celestia (availability).
+
+This yields strong auditability without semantic coupling.
+
+A.6 Pattern 5: DAO Advisory Routing Preferences (Non-Binding)
+DAO may publish preferences for:
+
+• preferred execution venues (e.g., NEAR vs parachain workers),
+• preferred availability layers (Celestia mirroring targets),
+• incentive parameters for certain operator classes.
+
+These preferences must be advisory only. QVM routing engines may consume them, but
+acceptance must remain unchanged.
+
+A.7 Failure Containment Patterns
+
+Juno Halt
+
+If Juno halts:
+
+• policy activations may be delayed,
+• grants may pause,
+• QVM execution and verification continue under the last active policy set.
+
+Governance Capture
+
+If governance is captured:
+
+• harmful future policies may be proposed, but cannot rewrite accepted truth,
+• PRC may refuse syncing policies that violate hard safety constraints,
+• emergency mode may be activated outside DAO control.
+
+691
+
+
+
+A.8 Normative Appendix Requirements
+1. Policy activation must emit ActivationID by commitment.
+2. ActivationID must be mirrorable to ICP PRC, but syncing must be safety-checked.
+3. Grants must fund plurality; they must not create a truth monopoly.
+4. Emergency policy must exist outside DAO control and be replay-preserving.
+5. DAO outputs must remain non-semantic: they can govern policy activation and funding
+
+only.
+
+692
